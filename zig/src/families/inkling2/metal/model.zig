@@ -16,6 +16,7 @@ const sample_file = @import("sample.zig");
 const ink2_tfq3 = @import("tfq3.zig");
 const tfq5_metal = @import("../../../core/tfq5_metal.zig");
 const tfq5_store = @import("../../../core/tfq5_metal_store.zig");
+const sys = @import("sys");
 
 pub const Tensor = ck.Tensor;
 pub const DynamicConv = struct { static_w: Tensor, projection: Tensor };
@@ -264,6 +265,8 @@ pub const Model = struct {
     dense_tiled: ?dense_file.Tiled,
     runtime: [runtime_names.len]mtl.Pipeline,
     sample: sample_file.SamplePipelines,
+    /// One-row router and loop gates use their original serial chains when true.
+    serial_chains: bool = false,
     tfq3_tables: ?mtl.Buffer = null,
     tfq4_tables: ?ink2_tfq3.LoadedTables4 = null,
     tfq3_maps: std.ArrayList(ink2_tfq3.MappedShard) = .empty,
@@ -301,6 +304,7 @@ pub const Model = struct {
             return err;
         };
         try admitConfig(&m.config);
+        m.serial_chains = try sys.environment.read(bool, glue.serial_env, false);
         m.device = try mtl.Device.init();
         errdefer m.device.deinit();
         m.queue = try m.device.queue();
