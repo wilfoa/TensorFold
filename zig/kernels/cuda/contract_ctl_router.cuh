@@ -49,3 +49,8 @@ extern "C" __global__ void __launch_bounds__(128)
     }
   }
 }
+
+// Gate 3's launch-cut oracle control: flip one word after the real fused launch; the byte comparison must reject it.
+extern "C" __global__ void tf_ctl_glm_launch_cut_word(unsigned* out) {
+  if (threadIdx.x == 0) out[0] ^= 1u;
+}
