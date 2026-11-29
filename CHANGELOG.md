@@ -4,6 +4,7 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 
 ## Unreleased
 
+- Inkling 2, Spark2.5, Llama and Ricursive on Metal: one-row BF16 projections share each X load across adjacent output columns while retaining separate fp32 dot chains, SIMD reductions and BF16 stores. `TF_BF16_MATVEC_OUTPUTS` selects 1, 2, 4 or 8 columns per SIMD group (default 4); `1` retains the previous kernel and grid, and recording, source and Metal kernel-contract checks cover the launch and exactness boundaries.
 - Inkling 2 Mini on Metal: DFlash2 drafting now uses the shared adaptive draft-length rules (per-slot walk chances, fixed-block slack, copy-first and per-lane proposal clearing), so draft lengths follow each slot; drafted tokens match plain decoding (#5619, refs #3621).
 
 - Living Weights: with `--slide` and `--slide-forget`, the server counts how often each learned fact fires in successful requests and keeps the counts and pins in the folder; `POST /v1/slide/facts/ID/pin` pins or unpins a fact, and a lesson that finds the pocket full retires the least-used unpinned fact through the checked delete before it retries; without `--slide-forget` nothing new is counted or written (#2026).

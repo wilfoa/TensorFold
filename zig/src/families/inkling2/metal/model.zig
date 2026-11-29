@@ -5,6 +5,7 @@ const sources = @import("kernel_sources");
 const cfg = @import("../config.zig");
 const layer_plan = @import("../plan.zig");
 const ck = @import("../../../core/checkpoint_metal.zig");
+const mv = @import("../../../core/bf16_matvec.zig");
 const shards = @import("core").checkpoint_host;
 const attention = @import("attention.zig");
 const glue = @import("glue.zig");
@@ -257,6 +258,8 @@ pub const Model = struct {
     loop: loop.Pipelines,
     tree: tree.Pipelines,
     dense: [6]mtl.Pipeline,
+    matvec_outputs: mv.Count,
+    dense_multi: [3]mtl.Pipeline,
     norm: mtl.Pipeline,
     /// A prompt's projections on simdgroup matrices, where the GPU has no tensor units.
     dense_mma: ?dense_file.Mma,
@@ -301,6 +304,7 @@ pub const Model = struct {
             return err;
         };
         try admitConfig(&m.config);
+        m.matvec_outputs = try mv.readCount();
         m.device = try mtl.Device.init();
         errdefer m.device.deinit();
         m.queue = try m.device.queue();
@@ -389,6 +393,13 @@ pub const Model = struct {
                 made += 1;
                 if (m.dense[i].maxThreads() < 256) return error.Inkling2Threads;
             }
+            var made_multi: usize = 0;
+            errdefer for (m.dense_multi[0..made_multi]) |p| p.deinit();
+            for (dense_file.multi_names, 0..) |name, i| {
+                m.dense_multi[i] = try mtl.Pipeline.init(m.device, lib, name, false);
+                made_multi += 1;
+                if (m.dense_multi[i].maxThreads() < 256) return error.Inkling2Threads;
+            }
             const sp_norm = try mtl.Pipeline.init(m.device, lib, "sp_norm", false);
             errdefer sp_norm.deinit();
             if (sp_norm.maxThreads() < 256) return error.Inkling2Threads;
@@ -396,6 +407,7 @@ pub const Model = struct {
         }
         errdefer {
             m.norm.deinit();
+            for (m.dense_multi) |p| p.deinit();
             for (m.dense) |p| p.deinit();
         }
         m.dense_mma = try dense_file.Mma.load(m.device);
@@ -436,6 +448,7 @@ pub const Model = struct {
         for (m.runtime) |p| p.deinit();
         m.norm.deinit();
         for (m.dense) |p| p.deinit();
+        for (m.dense_multi) |p| p.deinit();
         if (m.dense_tiled) |tiled| tiled.deinit();
         if (m.dense_mma) |mma| mma.deinit();
         m.tree.deinit();
