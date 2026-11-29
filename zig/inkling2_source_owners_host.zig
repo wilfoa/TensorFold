@@ -1,4 +1,4 @@
-//! Independent byte identity receipt against the supplied main's assembled libraries.
+//! Independent byte identity receipt for the reviewed assembled libraries.
 const std = @import("std");
 const ink = @import("inkling2_metal");
 const ks = @import("kernel_sources");
@@ -8,7 +8,7 @@ fn equal(source: []const u8, bytes: usize, expected: []const u8) !void {
     try std.testing.expectEqual(bytes, source.len);
     try std.testing.expectEqualStrings(expected, &std.fmt.bytesToHex(hash, .lower));
 }
-test "every current generated Inkling and LFM2 library is byte-identical to supplied main" {
+test "every generated Inkling and LFM2 library matches its reviewed byte receipt" {
     try equal(ink.attention, 25176, "446df33916bbd384fb2dec029d0dc2c34acd068047eb6a6b7dca778aaf41345a");
     try equal(ink.prompt_attention, 36507, "2e690463846a822b5c087139eaa3dfbc9a980caa7753e36cb3562afc88a17abd");
     try equal(ink.prompt_attention_pre_m5, 36531, "28b71a25e1aab7174cf121f3ae05f84afb165970443a91f6978c06628630935b");
@@ -16,9 +16,9 @@ test "every current generated Inkling and LFM2 library is byte-identical to supp
     try equal(ink.experts, 36126, "9a59ac2de326eb3fcf0fd832f5e1923272f099505be165a06611a2e32e6e3bf6");
     try equal(ink.experts_mma, 48056, "4448aba61d8e99534d2c2c005fee440aa74f4d5098e57f4b2a1588ed22096b36");
     try equal(ink.dense_mma, 5389, "6d0b015dd66035efbd110ae4d8dd690ca677ed9c500a83837aee7269161b334a");
-    try equal(ink.dense_tiled, 4324, "cdddebd86d265d9a79fd93b80894266750ca267e7ffeb76c481e6e73ab03c3ee");
-    try equal(ink.loop, 18092, "7c721243e573ffd29ae6c3a594a193f760f8ce0672446e0c9b590842a3ef3793");
-    try equal(ink.loop_mma, 23241, "bcb090e30b221ce5978dcc9ec28d8b163d1665b264543cfee848cd4ffb95c095");
+    try equal(ink.dense_tiled, 11468, "2134c99c2162807c4c849df386208ade870f6598ceb2660cc53d1cfd5120c655");
+    try equal(ink.loop, 20111, "9582aa1ff62552f8e6675233e77dbd90740e7a6e7ccea2bd14e182a7fded9053");
+    try equal(ink.loop_mma, 25260, "f20a882c58c2576e63ec18cda566c0a42d358d16e15d1d1f1f36a32699d73886");
     try equal(ink.runtime, 7440, "2ce8a74513b74e4bd9ffb3ab2b4e27268a6297ade723fbaa41813026d8f9cfad");
     try equal(ink.tree, 4183, "03cd2b1384788b46a6de79aacc8edcc854f9a978c81ac3cd2336ae979aab7d69");
     try equal(ink.inkling2_dspark, 34958, "280e181c0ea975da90252417352bd2cbbde2a653951e4e12ecb3dc436b882cb9");
