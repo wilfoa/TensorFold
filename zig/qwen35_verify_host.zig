@@ -3,6 +3,7 @@ const std = @import("std");
 const cuda = @import("cuda");
 const q = @import("qwen35");
 const t = std.testing;
+const core = @import("core").explain;
 pub const Trace = struct {
     const Call = struct { id: usize, x: u64, xs: u64, out: u64, rows: c_int, sk: c_int, row_tiles: c_int, grid: u32, shared: u32 };
     pub var calls: [128]Call = undefined;
@@ -113,6 +114,25 @@ fn project(e: *q.engine.Engine, rows: usize, n: usize) !void {
     Trace.count = 0;
     const p: q.engine.Proj = .{ .a4 = .{ .w = 10, .s = 20, .b = 30, .n = n, .k = 8192, .npad = n } };
     try e.projSums(p, 0x10000, 0x20000, 0x30000, rows, false, 0);
+}
+
+test "TF_EXPLAIN leaves real affine projection dispatch byte-for-byte unchanged" {
+    core.resetForTest();
+    defer core.resetForTest();
+    var d: cuda.Driver = undefined;
+    var e = engine(&d, true);
+    for ([_]usize{ 1, 17, 37, 129 }) |rows| {
+        core.setEnabledForTest(false);
+        try project(&e, rows, 4096);
+        const off_count = Trace.count;
+        const off = Trace.calls;
+        core.resetForTest();
+        core.setEnabledForTest(true);
+        try project(&e, rows, 4096);
+        try t.expectEqual(off_count, Trace.count);
+        try t.expectEqualDeep(off[0..off_count], Trace.calls[0..Trace.count]);
+        core.resetForTest();
+    }
 }
 
 test "verify matmuls: up to 16 rows already share one weight pass" {
