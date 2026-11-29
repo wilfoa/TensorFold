@@ -330,6 +330,7 @@ fn registered(gpu: check.Gpu, opt: @import("contract_shard.zig").Options, t0: *i
     defer for (lanes[0..nlane]) |*x| x.deinit();
     if (ck) |*q| {
         for (ck_kinds) |kind| {
+            ck_experts[nck] = .{ .rig = .{ .gpu = gpu, .s = s }, .kind = kind, .ck = q, .router = try cuda.grouped.Router.resolve(mods[6]), .latent = &latent };
             try kernels.append(a, ck_experts[nck].kernel());
             nck += 1;
         }
@@ -349,6 +350,7 @@ fn registered(gpu: check.Gpu, opt: @import("contract_shard.zig").Options, t0: *i
     defer exl3_finish.destroy();
     const exl3_grouped = try @import("contract_exl3_grouped.zig").Group.create(a, gpu, s, mods[5], &kernels);
     defer exl3_grouped.destroy();
+    const nvfp4_facts = try @import("contract_nvfp4_tile.zig").Group.create(a, gpu, s, sms, try cuda.grouped.Router.resolve(mods[6]), &kernels);
     defer nvfp4_facts.destroy();
     var round_mod = try cuda.Module.load(gpu.d, kk.tree_round);
     defer round_mod.unload();
@@ -517,6 +519,7 @@ fn registered(gpu: check.Gpu, opt: @import("contract_shard.zig").Options, t0: *i
         gpu,
         s,
         &glm_fns,
+        try cuda.grouped.Router.resolve(mods[6]),
         try mods[5].function("tf_ctl_glm_launch_cut_word"),
     );
     defer glm_launch_cuts.deinit();
