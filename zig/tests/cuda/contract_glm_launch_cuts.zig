@@ -92,7 +92,7 @@ const Split = struct {
         self.dx = try self.rig.input(std.mem.sliceAsBytes(self.x));
         self.dw = try self.rig.input(std.mem.sliceAsBytes(self.w));
         self.part = try self.rig.scratch(self.sk() * shape.rows * shape.n * 4);
-        self.ticket = try self.rig.scratch(glue.ticket_bytes);
+        self.ticket = try self.rig.scratch(glm.b16.ticket_bytes);
         self.out = try self.rig.output(self.outBytes());
         self.base = try self.rig.scratch(self.outBytes());
         return true;
@@ -114,7 +114,7 @@ const Split = struct {
         };
         try cuda.launch.launch(
             self.f,
-            .{ .grid = grid, .block = .{ .x = 128 } },
+            .{ .grid = grid, .block = .{ .x = 128 }, .shared = if (self.tiled) 6144 else 0 },
             self.rig.s,
             &a,
         );
