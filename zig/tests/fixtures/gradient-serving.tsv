@@ -1,7 +1,7 @@
 zig/kernels/cuda/affine4_pack.cu	cbc03ae0622574b57ae266091ea9f26888b21b2b1c020a031940eacddcf8ff14	raw
 zig/kernels/cuda/ck_lane.cu	652fa9993c0c6905e6564681bcca07dc61c1d7f448e2e91ada377a59174dd5e1	raw	commits c0a58fd30; HELD: must be re-qualified by the LW device gates on the 1.1.1 candidate
 zig/kernels/cuda/contract_controls.cu	71fd23855c3707241c19823b897e96fa52b37cb36d513da46020ad09d2b26b87	raw	main cf637beed, 390ef2936, 94a9a48d6 (controls for the LFM2 glue, Liquid conv and head-64 paged attention), 6b81d9bad (P256, IDS, PN declared off)
-zig/kernels/cuda/contract_ctl_router.cuh	9320ff62a3bf4e06cb43f6a630a8cb1d5705471d83df6e965f5297ac2cd59d33	raw
+zig/kernels/cuda/contract_ctl_router.cuh	92dba00c0cc3f381f637991f35df8a81951a9657cacafc23c7e317ce79122582	raw	#5684: Gate 3's planted launch-cut word control; host re-pin
 zig/kernels/cuda/embed_rows.cu	c3cad38db6576728a15e048a45f2c1a571233fc3fedc83d04b75b0d1587ecfea	raw	#3471: Gemma 4 holds its tied embedding once; token rows read the head's 4-bit tiles; replies unchanged
 zig/kernels/cuda/exlr8.cu	0eb19c8965aeb8188efd2b15a5844da860d9bf75364b12b62dd3a2589a89178c	raw
 zig/kernels/cuda/exlr8_dense.cu	7616e7a3bb35a2bb64b53a1ca84ce8be98442a36394dad945b844219f72ec671	raw
@@ -19,12 +19,12 @@ zig/kernels/cuda/fp8_experts.cu	156aa7337b41c67d200d8b58a24422cc96cfa032c9fd0711
 zig/kernels/cuda/gdn.cu	e5ef9dcce75c478e59e476d2fa8747baee2317bd283b0756f125ea050dad9228	raw
 zig/kernels/cuda/glm_glue.cu	74e69a7c20827d498c190334fffaa896f2a4f05e107fdf9d2d34b09b55a1c75c	raw	#2722 (one added line, the include of glm_index_decode.cuh: the decode select's scan and merge)
 zig/kernels/cuda/glm_glue_attn.cuh	2a0bc3c4966555fad4ae812e62b28558f41774fd5b2dbef6fa9b6d220ba260d8	raw	main 42735f94f0 (#2335: MLA bodies to common/mla.cuh; glm_glue SASS identical on five SMs); dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh)
-zig/kernels/cuda/glm_glue_bmm.cuh	6077ea47fc9f462f072a973d44ef4cab711526a3f374cfeb91f1cd65f5fad8f9	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh)
+zig/kernels/cuda/glm_glue_bmm.cuh	b39ed7b1c4683cc9bf94c8d2bca78af5b3dc77f3056297534e8e28ba2b5dd9af	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh); #5684: split-K ticket layout and launch cuts; host re-pin
 zig/kernels/cuda/glm_glue_hc.cuh	b0b2a43aebf5de0d52c37a1db7c2efe10e2515f61bc40ab2c58be230af461601	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh); #5164 (the pre side's bodies in common/mhc.cuh; every glm_glue function's SASS unchanged at five SMs)
 zig/kernels/cuda/common/mhc.cuh	24182f1c2292857d23963e1676f6be9ea12978266fa5edf6fe32a857eb20af21	raw	#5164: glm_glue_hc.cuh's mHC pre-side bodies, which glm_glue's entries expand or call
 zig/kernels/cuda/glm_glue_index.cuh	76c330e99c8dca37589873f7082f35046027873635973d3ef1f2af286b3884a6	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh)
 zig/kernels/cuda/glm_glue_latent.cuh	67964ea6596deae54f52a8a365850c3a19dab75160cb9582d7bbeaff5d896f5a	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh)
-zig/kernels/cuda/glm_glue_moe.cuh	3528f9ed3e6d8b25363b1a9f1c6ad6513b93e9cf7df529d1f79732f1edd0ff06	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh); #3659 (TF_GLM_MOE_DIRECT: tf_glm_topk takes an optional flat-picks pointer, null when unset; tf_glm_combine_tail added, tf_glm_combine unchanged)
+zig/kernels/cuda/glm_glue_moe.cuh	513787b7baae48317d0cabd7f00f6b282db82291efacf7c82ceb3240e5266f9c	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh); #3659 (TF_GLM_MOE_DIRECT: tf_glm_topk takes an optional flat-picks pointer, null when unset; tf_glm_combine_tail added, tf_glm_combine unchanged); #5684: fused router and direct EXL3 launch cuts; host re-pin
 zig/kernels/cuda/glm_glue_norm.cuh	60909be1be7c09c39aabff15dbfcf69ba9d04179d36ec97ff780bdf7ab6c00e0	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh)
 zig/kernels/cuda/glm_glue_router.cuh	99911df38e6ad2826491b3fa5efd47aea5e54eebb7cd83eed586ba0dd9305658	raw
 zig/kernels/cuda/glm_glue_rows.cuh	d46f9db4677c995d83e5a601adcaeaa5b4ebcd365ef758bbdf10dbeaa69e0983	raw	dependent launches: each kernel opens with glm_pdl::enter() (glm_pdl.cuh); #3659 (TF_GLM_MOE_DIRECT: tf_glm_topk takes an optional flat-picks pointer, null when unset; tf_glm_combine_tail added, tf_glm_combine unchanged)
